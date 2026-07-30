@@ -75,6 +75,19 @@ uv run ruff check .
 SMTP-facing checks (`smtp_check.py`, `catch_all.py`) are fully mocked in tests — no real network
 calls. `dns_check.py` tests mock `dns.resolver`.
 
+## Contributing
+
+`main` is protected: changes land via pull request, the `test` CI check (ruff + pytest) must
+pass, and the branch must be up to date with `main` before merging. Direct pushes and force
+pushes to `main` are blocked, including for admins.
+
+```bash
+git checkout -b your-branch
+# make changes
+git push -u origin your-branch
+gh pr create
+```
+
 ## Production
 
 ```bash
