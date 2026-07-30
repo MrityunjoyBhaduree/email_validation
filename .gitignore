@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Env / secrets
+.env
+.venv/
+
+# Django
+staticfiles/
+media/
+*.sqlite3
+
+# Batch upload/export scratch files
+data/uploads/
+data/exports/
+
+# IDE
+.idea/

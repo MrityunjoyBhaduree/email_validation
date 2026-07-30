@@ -1,0 +1,115 @@
+You are a senior Python backend architect.
+
+I want to build a production-ready Email Validation SaaS similar to NeverBounce, Bouncer, or ZeroBounce.
+
+Tech Stack:
+- Python
+- Django
+- Django REST Framework
+- PostgreSQL
+- Redis
+- Celery
+- Docker
+- Nginx
+
+Features:
+
+1. Email Syntax Validation
+- RFC compliant
+- Detect invalid formatting
+
+2. DNS Validation
+- MX lookup
+- A record fallback
+- Cache DNS results
+
+3. SMTP Verification
+- Connect to SMTP server
+- Verify mailbox without sending email
+- Handle timeout
+- Handle greylisting
+- Handle temporary failures
+
+4. Disposable Email Detection
+- Maintain disposable domain database
+- Easy updates
+
+5. Free Email Detection
+- Gmail
+- Yahoo
+- Outlook
+- etc.
+
+6. Role Account Detection
+- admin@
+- info@
+- support@
+- sales@
+- noreply@
+
+7. Catch-all Detection
+
+8. Spam Trap Detection (design for future integration)
+
+9. Risk Score
+Return score from 0-100.
+
+10. API
+
+POST /validate
+
+Input
+
+{
+    "email":"user@example.com"
+}
+
+Output
+
+{
+    "email":"user@example.com",
+    "syntax_valid":true,
+    "mx_found":true,
+    "smtp_valid":true,
+    "disposable":false,
+    "role_account":false,
+    "free_provider":false,
+    "catch_all":false,
+    "score":97,
+    "status":"deliverable"
+}
+
+11. Batch Validation
+
+Upload CSV
+
+Validate asynchronously using Celery
+
+Export CSV
+
+12. Rate Limiting
+
+13. Authentication using JWT
+
+14. Admin Dashboard
+
+15. Logging
+
+16. Unit Tests
+
+17. Docker deployment
+
+18. API Documentation using Swagger.
+
+Before writing code:
+- Design the project architecture.
+- Explain folder structure.
+- Explain database schema.
+- Explain Celery workflow.
+- Explain caching strategy.
+- Explain scaling strategy.
+- Explain security considerations.
+
+Then implement the project step by step.
+Do not skip steps.
+Wait for my approval after each major component.

@@ -1,0 +1,35 @@
+# Seed list of well-known free email providers.
+# Format: domain,Provider Name
+gmail.com,Gmail
+googlemail.com,Gmail
+yahoo.com,Yahoo
+yahoo.co.uk,Yahoo
+yahoo.co.in,Yahoo
+ymail.com,Yahoo
+rocketmail.com,Yahoo
+outlook.com,Outlook
+hotmail.com,Outlook
+hotmail.co.uk,Outlook
+live.com,Outlook
+msn.com,Outlook
+aol.com,AOL
+icloud.com,iCloud
+me.com,iCloud
+mac.com,iCloud
+protonmail.com,ProtonMail
+proton.me,ProtonMail
+pm.me,ProtonMail
+gmx.com,GMX
+gmx.net,GMX
+mail.com,Mail.com
+yandex.com,Yandex
+yandex.ru,Yandex
+zoho.com,Zoho
+rediffmail.com,Rediffmail
+qq.com,QQ Mail
+163.com,NetEase
+126.com,NetEase
+sina.com,Sina Mail
+inbox.com,Inbox.com
+fastmail.com,FastMail
+tutanota.com,Tutanota
