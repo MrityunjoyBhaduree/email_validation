@@ -3,10 +3,13 @@
 Production-ready email validation service (syntax, DNS, SMTP, disposable/free/role/catch-all
 detection, risk scoring) built with Django, DRF, PostgreSQL, Redis, and Celery.
 
-Status: **admin dashboard** — `/admin/` now opens on a stats overview (validations today/this
-week, status/disposable/free/role breakdowns, batch job summary, top domains, recent jobs) above
-the standard Django admin, plus small ops QoL additions (Redis-cache-refresh actions, API keys
-inlined on the user page). Structured logging is the only item left from the original list.
+Status: **feature-complete** against the original spec. `/admin/` opens on a stats overview
+(validations today/this week, status/disposable/free/role breakdowns, batch job summary, top
+domains, recent jobs) above the standard Django admin, plus small ops QoL additions
+(Redis-cache-refresh actions, API keys inlined on the user page). Logging is structured JSON
+(`apps/common/logging.py`) with a request/task correlation id threaded through HTTP requests
+(`RequestIDMiddleware`) and Celery tasks (`task_prerun`/`task_postrun` signals in
+`config/celery.py`).
 
 ### Batch validation API
 
