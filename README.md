@@ -1,5 +1,7 @@
 # Email Validation SaaS
 
+[![CI](https://github.com/MrityunjoyBhaduree/email_validation/actions/workflows/ci.yml/badge.svg)](https://github.com/MrityunjoyBhaduree/email_validation/actions/workflows/ci.yml)
+
 Production-ready email validation service (syntax, DNS, SMTP, disposable/free/role/catch-all
 detection, risk scoring) built with Django, DRF, PostgreSQL, Redis, and Celery.
 
