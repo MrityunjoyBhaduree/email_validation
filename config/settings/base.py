@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.validation",
     "apps.batch",
     "apps.dashboard",
+    "apps.portal",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -84,6 +85,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# ---- Customer portal (session-authenticated Django views, not the JSON API) ---
+LOGIN_URL = "portal:login"
+LOGIN_REDIRECT_URL = "portal:home"
+LOGOUT_REDIRECT_URL = "portal:login"
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
@@ -91,6 +97,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -125,6 +132,12 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
+        # Lets the session-authenticated customer portal (apps.portal) call
+        # this same API via fetch() instead of duplicating its logic.
+        # SessionAuthentication.enforce_csrf() still requires the CSRF
+        # token on these requests — this doesn't weaken anything for JWT
+        # clients, which are unaffected.
+        "rest_framework.authentication.SessionAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_THROTTLE_CLASSES": (

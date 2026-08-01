@@ -1,0 +1,53 @@
+{% extends "portal/base.html" %}
+{% load static %}
+{% block title %}Batch Job{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Batch job</h1>
+  <p>Status: <span id="job-status" class="badge {{ job.status }}">{{ job.get_status_display }}</span></p>
+  <p id="job-progress">Progress: {{ job.processed_emails }} / {{ job.total_emails }}</p>
+  <p class="muted">Created {{ job.created_at }}</p>
+  {% if job.error_message %}<p class="muted">Error: {{ job.error_message }}</p>{% endif %}
+  <div id="job-counts" class="muted">
+    Valid: {{ job.valid_count }} &middot; Invalid: {{ job.invalid_count }} &middot; Risky: {{ job.risky_count }}
+  </div>
+  <p id="job-export" style="margin-top:1rem;">
+    {% if job.status == "completed" and job.output_file %}
+    <a class="btn" href="{% url 'batch:batch-export' job.pk %}">Download results CSV</a>
+    {% endif %}
+  </p>
+</div>
+
+<script src="{% static 'portal/portal.js' %}"></script>
+<script>
+  const jobDetailUrl = "{% url 'batch:batch-detail' job.pk %}";
+  const exportUrl = "{% url 'batch:batch-export' job.pk %}";
+  let status = "{{ job.status }}";
+
+  async function poll() {
+    if (status === "completed" || status === "failed") return;
+    const { ok, data } = await getJSON(jobDetailUrl);
+    if (!ok) return;
+    status = data.status;
+    const statusEl = document.getElementById("job-status");
+    statusEl.textContent = data.status;
+    statusEl.className = "badge " + data.status;
+    document.getElementById("job-progress").textContent =
+      `Progress: ${data.processed_emails} / ${data.total_emails}`;
+    document.getElementById("job-counts").textContent =
+      `Valid: ${data.valid_count} · Invalid: ${data.invalid_count} · Risky: ${data.risky_count}`;
+    if (data.export_ready) {
+      const exportEl = document.getElementById("job-export");
+      exportEl.textContent = "";
+      const link = document.createElement("a");
+      link.className = "btn";
+      link.href = exportUrl;
+      link.textContent = "Download results CSV";
+      exportEl.append(link);
+    }
+    if (status === "completed" || status === "failed") return;
+    setTimeout(poll, 2000);
+  }
+  setTimeout(poll, 2000);
+</script>
+{% endblock %}
