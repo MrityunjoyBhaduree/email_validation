@@ -1,0 +1,64 @@
+{% extends "portal/base.html" %}
+{% load static %}
+{% block title %}Batch Jobs{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Upload a batch</h1>
+  <form id="upload-form" enctype="multipart/form-data">
+    <label for="id_input_file">CSV file (header row with an "email" column, or a plain single-column list)</label>
+    <input type="file" id="id_input_file" accept=".csv" required>
+    <button type="submit">Upload</button>
+  </form>
+  <div id="upload-error" class="muted" style="margin-top:0.5rem;"></div>
+</div>
+
+<div class="card">
+  <h2>Your batch jobs</h2>
+  {% if jobs %}
+  <table>
+    <thead><tr><th>Status</th><th>Progress</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td><span class="badge {{ job.status }}">{{ job.get_status_display }}</span></td>
+        <td>{{ job.processed_emails }} / {{ job.total_emails }}</td>
+        <td class="muted">{{ job.created_at }}</td>
+        <td><a class="btn secondary" href="{% url 'portal:batch-detail' job.pk %}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if is_paginated %}
+  <p class="muted">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a>{% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>{% endif %}
+  </p>
+  {% endif %}
+  {% else %}
+  <p class="muted">No batch jobs yet — upload a CSV above.</p>
+  {% endif %}
+</div>
+
+<script src="{% static 'portal/portal.js' %}"></script>
+<script>
+  document.getElementById("upload-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const fileInput = document.getElementById("id_input_file");
+    const errorEl = document.getElementById("upload-error");
+    errorEl.textContent = "";
+    if (!fileInput.files.length) return;
+
+    const formData = new FormData();
+    formData.append("input_file", fileInput.files[0]);
+
+    const { ok, data } = await postForm("{% url 'batch:batch-list-create' %}", formData);
+    if (!ok) {
+      const firstError = Object.values(data)[0];
+      errorEl.textContent = Array.isArray(firstError) ? firstError[0] : "Upload failed.";
+      return;
+    }
+    window.location = "{% url 'portal:batch-list' %}" + data.id + "/";
+  });
+</script>
+{% endblock %}

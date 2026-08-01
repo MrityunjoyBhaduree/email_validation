@@ -1,0 +1,96 @@
+{% extends "portal/base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Test a single email</h1>
+  <form id="validate-form">
+    <label for="id_email">Email address</label>
+    <input type="email" id="id_email" required placeholder="user@example.com">
+    <button type="submit">Validate</button>
+  </form>
+  <div id="validate-result" class="muted" style="margin-top:1rem;"></div>
+</div>
+
+<div class="card">
+  <h2>Recent validations</h2>
+  {% if recent_validations %}
+  <table>
+    <thead><tr><th>Email</th><th>Status</th><th>Score</th><th>When</th></tr></thead>
+    <tbody id="recent-validations-body">
+      {% for v in recent_validations %}
+      <tr>
+        <td>{{ v.email }}</td>
+        <td><span class="badge {{ v.status }}">{{ v.get_status_display }}</span></td>
+        <td>{{ v.score }}</td>
+        <td class="muted">{{ v.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" id="empty-recent">No validations yet — try one above.</p>
+  {% endif %}
+</div>
+
+<script src="{% static 'portal/portal.js' %}"></script>
+<script>
+  document.getElementById("validate-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("id_email").value;
+    const resultEl = document.getElementById("validate-result");
+    resultEl.textContent = "Checking...";
+
+    const { ok, data } = await postJSON("{% url 'validation:validate-email' %}", { email });
+    resultEl.textContent = "";
+    if (!ok) {
+      resultEl.textContent = "Could not validate that address.";
+      return;
+    }
+
+    const summary = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = data.email;
+    const badge = document.createElement("span");
+    badge.className = "badge " + data.status;
+    badge.textContent = data.status;
+    summary.append(strong, " — ", badge, ` score ${data.score}`);
+
+    const details = document.createElement("div");
+    details.className = "muted";
+    details.textContent =
+      `syntax_valid=${data.syntax_valid} mx_found=${data.mx_found} smtp_valid=${data.smtp_valid} ` +
+      `disposable=${data.disposable} free_provider=${data.free_provider} role_account=${data.role_account} ` +
+      `catch_all=${data.catch_all}`;
+
+    resultEl.append(summary, details);
+
+    let body = document.getElementById("recent-validations-body");
+    if (!body) {
+      const empty = document.getElementById("empty-recent");
+      const table = document.createElement("table");
+      table.innerHTML =
+        "<thead><tr><th>Email</th><th>Status</th><th>Score</th><th>When</th></tr></thead>" +
+        '<tbody id="recent-validations-body"></tbody>';
+      empty.replaceWith(table);
+      body = document.getElementById("recent-validations-body");
+    }
+
+    const row = document.createElement("tr");
+    const emailCell = document.createElement("td");
+    emailCell.textContent = data.email;
+    const statusCell = document.createElement("td");
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "badge " + data.status;
+    statusBadge.textContent = data.status;
+    statusCell.append(statusBadge);
+    const scoreCell = document.createElement("td");
+    scoreCell.textContent = data.score;
+    const whenCell = document.createElement("td");
+    whenCell.className = "muted";
+    whenCell.textContent = "just now";
+    row.append(emailCell, statusCell, scoreCell, whenCell);
+    body.prepend(row);
+  });
+</script>
+{% endblock %}

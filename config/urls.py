@@ -16,4 +16,5 @@ urlpatterns = [
     ),
     path("api/", include("apps.validation.urls")),
     path("api/", include("apps.batch.urls")),
+    path("portal/", include("apps.portal.urls")),
 ]
